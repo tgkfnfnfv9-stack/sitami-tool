@@ -451,7 +451,7 @@
         </div>
         <div class="field">
           <span class="lbl">欲しい／欲しくない</span>
-          <div class="seg" data-mseg="want"><button class="seg-btn ok" data-v="○">○</button><button class="seg-btn ng" data-v="×">×</button></div>
+          <div class="seg" data-mseg="want"><button class="seg-btn ok" data-v="○">○</button><button class="seg-btn warn" data-v="△">△</button><button class="seg-btn ng" data-v="×">×</button></div>
         </div>
         <div class="field">
           <span class="lbl">動作確認</span>
@@ -639,8 +639,9 @@
   function normMark(k,v){
     v=nfkc(v); if(!v) return "";
     if(k==="manual") return /^(有|あり|true|[○〇◯])/i.test(v)?"有":/^(無|なし|false|[×✕✖xX])/i.test(v)?"無":"";
+    if(/^(検討|保留|条件|未定|要相談|どちらとも)/.test(v)) return "△";
     const c=v[0], r=/[○〇◯oO]/.test(c)?"○":/[△▲]/.test(c)?"△":/[×✕✖xX]/.test(c)?"×":"";
-    return (k==="want"&&r==="△")?"":r;
+    return r;
   }
   function normNeed(v){v=nfkc(v);return /^(不必要|不要|無|なし)/.test(v)?"不必要":/^(必要|要|有|あり)/.test(v)?"必要":""}
 
@@ -763,7 +764,7 @@
 </table>`;
   }
   const MT_HEAD=`<colgroup><col style="width:30px"><col style="width:100px"><col style="width:92px"><col style="width:74px"><col><col style="width:150px"><col style="width:160px"><col style="width:56px"><col style="width:38px"><col style="width:70px"><col style="width:58px"><col style="width:74px"></colgroup>
-  <thead><tr><th>No.</th><th>機械名</th><th>メーカー<br>型式</th><th>年式<br>CPU</th><th>仕様</th><th>付属品</th><th>機械状態</th><th>機械番号</th><th class="sm">取説<br>有/無</th><th class="sm">欲しい○<br>欲しくない×</th><th class="sm">動作確認<br>○△×</th><th>仕入価格</th></tr></thead>`;
+  <thead><tr><th>No.</th><th>機械名</th><th>メーカー<br>型式</th><th>年式<br>CPU</th><th>仕様</th><th>付属品</th><th>機械状態</th><th>機械番号</th><th class="sm">取説<br>有/無</th><th class="sm">欲しい○<br>検討△<br>欲しくない×</th><th class="sm">動作確認<br>○△×</th><th>仕入価格</th></tr></thead>`;
   // a〜b行目だけ（仕様・付属品・機械状態）。cont=続きの行
   function machineRow(m,no,a=0,b=Infinity,cont=false){
     m=m||{};
@@ -1100,7 +1101,7 @@
       "・写真から読み取れる内容だけで、下の形式のJSONを出力してください。JSON以外の文章やコードフェンスは書かないでください",
       "・分からない項目は空文字\"\"のまま。推測で埋めない",
       "・machines の \"no\" には写真の機械番号（数字）を入れる",
-      "・欲しい○×と仕入価格は入れない（人が判断します）",
+      "・欲しい○△×と仕入価格は入れない（人が判断します）",
       b>1?"・この回の写真で分かった内容だけを出力してください。前回までの内容は不要です（ツール側で統合します）":"",
       "","出力形式：",SCHEMA_HINT,
       Object.keys(cur).length?"\n今の入力内容（参考）：\n"+JSON.stringify(cur):""
